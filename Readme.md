@@ -1,25 +1,62 @@
+# 🎥 VIDEOTUBE [ Backend API ]
+
+A production-grade backend system built with Node.js, Express, and MongoDB that powers a YouTube-like platform.
+This project demonstrates scalable backend architecture, secure authentication, media handling, and data-intensive features commonly used in real-world applications.
+
+## 🚀 Key Highlights
+
+- 🔐 Secure Authentication using JWT (Access + Refresh Tokens with HTTP-only cookies)
+
+- 🎬 Video Platform Backend with uploads, likes, comments, views, and dashboards
+
+- ☁️ Media Upload & Deletion via Multer + Cloudinary
+
+- 📊 Aggregation-based Analytics for search, stats, and dashboards
+
+- 🔁 Pagination & Optimized Queries for large datasets
+
+- 🧱 Modular REST Architecture with 30+ endpoints across 9 resources
+
+## 🧠 System Overview
+
+This backend mimics the core features, including:
+
+- User accounts & channels
+
+- Video publishing & management
+- Likes, comments, playlists, and subscriptions
+- Tweets (community-style posts)
+- Channel dashboard with analytics
+
+Built with scalability, security, and maintainability in mind.
+
 ## 🚀 Features
 
 - **User Authentication**
+
   - Secure registration and login
   - Access and refresh token implementation
   - Update user details and passwords
 
 - **Video Management**
+
   - Full CRUD operations for videos
   - Like and view tracking
   - Comment system with full CRUD
   - Dashboard with channel statistics (total videos, likes, views)
 
 - **Tweet Integration**
+
   - Full CRUD operations for tweets
   - Like functionality for tweets
 
 - **Subscription System**
+
   - Subscribe/unsubscribe to channels
   - Retrieve subscriber lists
 
 - **Playlist Management**
+
   - Create, update, delete playlists
   - Add or remove videos from playlists
 
@@ -42,6 +79,7 @@
 ## 📚 API Endpoints
 
 ### User Endpoints (Controller: `user.controllers.js`)
+
 - `POST /api/v1/users/register`: Register a new user.
 - `POST /api/v1/users/login`: Login a user.
 - `POST /api/v1/users/logout`: Logout the current user.
@@ -55,6 +93,7 @@
 - `GET /api/v1/users/getWatchHistory`: Get the user's watch history.
 
 ### Video Endpoints (Controller: `video.controllers.js`)
+
 - `GET /api/v1/videos`: Get all videos.
 - `POST /api/v1/videos`: Publish a new video.
 - `GET /api/v1/videos/:videoId`: Get a video by ID.
@@ -64,17 +103,20 @@
 - `PATCH /api/v1/videos/toggle/publish/:videoId`: Toggle video publish status.
 
 ### Tweet Endpoints (Controller: `tweet.controllers.js`)
+
 - `POST /api/v1/tweets/createTweet`: Create a new tweet.
 - `GET /api/v1/tweets/user/:userId`: Get all tweets by a user.
 - `PATCH /api/v1/tweets/:tweetId`: Update a tweet.
 - `DELETE /api/v1/tweets/:tweetId`: Delete a tweet.
 
 ### Subscription Endpoints (Controller: `subscription.controllers.js`)
+
 - `POST /api/v1/subscriptions/c/:channelId`: Subscribe/unsubscribe to a channel.
 - `GET /api/v1/subscriptions/c/:channelId`: Get subscribers of a channel.
 - `GET /api/v1/subscriptions/u/:subscriberId`: Get channels subscribed by a user.
 
 ### Playlist Endpoints (Controller: `playlist.controllers.js`)
+
 - `POST /api/v1/playlists`: Create a new playlist.
 - `GET /api/v1/playlists/:playlistId`: Get a playlist by ID.
 - `PATCH /api/v1/playlists/:playlistId`: Update a playlist.
@@ -84,22 +126,26 @@
 - `GET /api/v1/playlists/user/:userId`: Get all playlists of a user.
 
 ### Like Endpoints (Controller: `like.controllers.js`)
+
 - `POST /api/v1/likes/toggle/v/:videoId`: Like/unlike a video.
 - `POST /api/v1/likes/toggle/c/:commentId`: Like/unlike a comment.
 - `POST /api/v1/likes/toggle/t/:tweetId`: Like/unlike a tweet.
 - `GET /api/v1/likes/videos`: Get all liked videos.
 
 ### Comment Endpoints (Controller: `comment.controllers.js`)
+
 - `GET /api/v1/comments/:videoId`: Get all comments for a video.
 - `POST /api/v1/comments/:videoId`: Add a comment to a video.
 - `PATCH /api/v1/comments/c/:commentId`: Update a comment.
 - `DELETE /api/v1/comments/c/:commentId`: Delete a comment.
 
 ### Dashboard Endpoints (Controller: `dashboard.controllers.js`)
+
 - `GET /api/v1/dashboard/stats`: Get channel statistics.
 - `GET /api/v1/dashboard/videos`: Get all videos uploaded by the channel.
 
 ### Healthcheck Endpoint (Controller: `healthcheck.controllers.js`)
+
 - `GET /api/v1/healthcheck`: Check the health of the application.
 
 ---
@@ -109,5 +155,3 @@
 Use tools like Postman or Thunder Client to test the API endpoints. Ensure you include the required headers and body parameters as specified in the API documentation.
 
 ---
-
-
