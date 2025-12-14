@@ -5,7 +5,9 @@ import { User } from "../models/user.model.js";
 import { v2 as cloudinary } from "cloudinary";
 import dotenv from "dotenv";
 
-dotenv.config();
+dotenv.config({
+	path: "./.env"
+});
 
 export const verifyJwt =
 	asyncHandler(
@@ -16,12 +18,7 @@ export const verifyJwt =
 		) => {
 			try {
 				const token =
-					req
-						?.cookies
-						?.accessToken ||
-					req?.headers?.authorization?.split(
-						" "
-					)[1];
+					req?.cookies?.accessToken || req?.headers?.authorization?.split( " ")[1];
 
 				if (
 					!token

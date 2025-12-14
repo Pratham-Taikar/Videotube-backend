@@ -85,7 +85,7 @@ const UserRegister = asyncHandler(async (req,res)=>{
                 email,
                 username : username.toLowerCase(),
                 password,
-                avatar: avatar.url,
+                avatar: avatar.url ,
                 coverImage : coverImage?.url || ""     
             }
         )
@@ -108,7 +108,7 @@ const userLogin  = asyncHandler(async(req,res)=>{
     // generate access and refresh tokens
     // send cookies with response 
 
-    const {email , username,password}  = req.body
+    const { email , username, password }  = req.body
 
     if(!email && !username){
         throw new ApiError(409,"username or email is required")
@@ -119,9 +119,7 @@ const userLogin  = asyncHandler(async(req,res)=>{
     }
 
     // find user 
-    const user = await User.findOne({
-        $or:[{email},{username}]
-    })
+    const user = await User.findOne({$and:[{email},{username}]})
 
     if(!user){
         throw new ApiError(400,"UnValid Credentials")
@@ -157,7 +155,7 @@ const userLogin  = asyncHandler(async(req,res)=>{
 // userlogout
 const userLogout  = asyncHandler(async(req,res)=>{
  
-         await User.findByIdAndUpdate(
+        await User.findByIdAndUpdate(
         req.user._id,
         {
             $unset:{

@@ -303,7 +303,7 @@ const deletePlaylist = asyncHandler(async (req, res) => {
    const playlist =  await Playlist.findByIdAndDelete(playlistId)
 
    if(!playlist){
-        throw new ApiError(400,"Playlist not found")
+        throw new ApiError(400,"Playlist does not found")
    }
 
     return res.status(200).json(

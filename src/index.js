@@ -8,13 +8,13 @@ dotenv.config(
 	}
 );
 
-const port =process.env.PORT;
+const port = process.env.PORT;
 
 connectDB()
 	.then((res) => {
 			app.listen(port,() => {
 					console.log(
-						`The Server is running on Port : ${port}`
+						`The Server is running on DOMAIN : https://localhost:${port}`
 					);
 				});
 			})
