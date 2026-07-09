@@ -19,7 +19,6 @@ connectDB()
 				});
 			})
 	.catch((err) => {
-			throw err;
 			console.log(
 				"MongoDB connection failed ",
 				err

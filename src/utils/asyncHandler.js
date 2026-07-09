@@ -16,10 +16,11 @@
 // using promises 
 
 const asyncHandler = (func)=>{
-        return async (req,res,next)=>{
+        return async (req,res,next) => {
         try {
                 return await Promise.resolve(func(req, res, next))
-            } catch (error) {
+            }
+        catch (error) {
                 return next(error)
             }
     }
