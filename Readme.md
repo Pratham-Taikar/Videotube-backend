@@ -17,128 +17,233 @@ This project demonstrates scalable backend architecture, secure authentication, 
 
 - 🧱 Modular REST Architecture with 30+ endpoints across 9 resources
 
-## 🧠 System Overview
+# Videotube Backend — Scalable Video Platform API
 
-This backend mimics the core features, including:
+**A production-oriented Node.js backend powering a video-sharing platform.**
 
-- User accounts & channels
-
-- Video publishing & management
-- Likes, comments, playlists, and subscriptions
-- Tweets (community-style posts)
-- Channel dashboard with analytics
-
-Built with scalability, security, and maintainability in mind.
-
-## 🚀 Features
-
-- **User Authentication**
-
-  - Secure registration and login
-  - Access and refresh token implementation
-  - Update user details and passwords
-
-- **Video Management**
-
-  - Full CRUD operations for videos
-  - Like and view tracking
-  - Comment system with full CRUD
-  - Dashboard with channel statistics (total videos, likes, views)
-
-- **Tweet Integration**
-
-  - Full CRUD operations for tweets
-  - Like functionality for tweets
-
-- **Subscription System**
-
-  - Subscribe/unsubscribe to channels
-  - Retrieve subscriber lists
-
-- **Playlist Management**
-
-  - Create, update, delete playlists
-  - Add or remove videos from playlists
-
-- **Likes System**
-  - Like functionality for videos, tweets, and comments
-  - Retrieve liked videos
+This repository demonstrates practical engineering: modular API design, secure JWT authentication (access + refresh tokens), media upload and processing with Cloudinary, production hardening (security headers, rate limiting, sanitization), Redis-ready caching helpers, and containerized deployment.
 
 ---
 
-## 🛠️ Tech Stack
+## Table of contents
 
-- **Languages & Frameworks**: JavaScript, Node.js, Express.js
-- **Database**: MongoDB with Mongoose ODM
-- **File Handling**: Multer for file uploads
-- **Media Storage**: Cloudinary integration
-- **Data Handling**: Mongoose Aggregation and Pagination
+- [Quick overview](#quick-overview)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Getting started (local)](#getting-started-local)
+- [Docker / Production](#docker--production)
+- [API reference & examples](#api-reference--examples)
+- [Environment variables](#environment-variables)
+- [Security, Monitoring & Scaling](#security-monitoring--scaling)
+- [Production checklist](#production-checklist)
+- [Contributing](#contributing)
+- [License](#license)
 
 ---
 
-## 📚 API Endpoints
+## Quick overview
 
-### User Endpoints (Controller: `user.controllers.js`)
+- Tech stack: Node.js, Express, MongoDB (Mongoose), JWT, Cloudinary, Multer, Redis (optional), Docker
+- Purpose: backend APIs for users, videos, comments, likes, playlists, subscriptions, tweets, and dashboard analytics
+- Deployment-ready: Dockerfile, `docker-compose.yml`, health checks, and production middleware
 
-- `POST /api/v1/users/register`: Register a new user.
-- `POST /api/v1/users/login`: Login a user.
-- `POST /api/v1/users/logout`: Logout the current user.
-- `POST /api/v1/users/refreshToken`: Refresh access token.
-- `POST /api/v1/users/changeCurrentPassword`: Change the current user's password.
-- `GET /api/v1/users/getCurrentUser`: Get the current logged-in user's details.
-- `PATCH /api/v1/users/updateAccountDetails`: Update user account details.
-- `PATCH /api/v1/users/updateAvatarImage`: Update user avatar.
-- `PATCH /api/v1/users/changeCoverImage`: Update user cover image.
-- `GET /api/v1/users/channel/:username`: Get a user's channel profile.
-- `GET /api/v1/users/getWatchHistory`: Get the user's watch history.
+---
 
-### Video Endpoints (Controller: `video.controllers.js`)
+## Features
 
-- `GET /api/v1/videos`: Get all videos.
-- `POST /api/v1/videos`: Publish a new video.
-- `GET /api/v1/videos/:videoId`: Get a video by ID.
-- `DELETE /api/v1/videos/:videoId`: Delete a video by ID.
-- `PATCH /api/v1/videos/:videoId`: Update video details.
-- `PATCH /api/v1/videos/:videoId`: Update video thumbnail.
-- `PATCH /api/v1/videos/toggle/publish/:videoId`: Toggle video publish status.
+- Authentication: registration, login, access/refresh token cycle, protected routes
+- Media handling: Multer-based upload, Cloudinary integration for upload/delete and CDN-ready URLs
+- Content management: CRUD for videos, tweets, comments, playlists; like/unlike toggles; subscription management
+- Analytics: aggregation endpoints for channel dashboard and watch history
+- Operational: centralized error handling, request validation (`zod`), input sanitization, rate limiting, security headers (`helmet`)
+- Caching: Redis helper utilities included (`src/utils/redis.js`) for caching heavy reads
+- Observability: health-check endpoint (`GET /api/v1/healthcheck`)
 
-### Tweet Endpoints (Controller: `tweet.controllers.js`)
+---
 
-- `POST /api/v1/tweets/createTweet`: Create a new tweet.
-- `GET /api/v1/tweets/user/:userId`: Get all tweets by a user.
-- `PATCH /api/v1/tweets/:tweetId`: Update a tweet.
-- `DELETE /api/v1/tweets/:tweetId`: Delete a tweet.
+## Architecture
 
-### Subscription Endpoints (Controller: `subscription.controllers.js`)
+Project layout (key folders):
 
-- `POST /api/v1/subscriptions/c/:channelId`: Subscribe/unsubscribe to a channel.
-- `GET /api/v1/subscriptions/c/:channelId`: Get subscribers of a channel.
-- `GET /api/v1/subscriptions/u/:subscriberId`: Get channels subscribed by a user.
+- `src/controllers` — request handlers
+- `src/routes` — Express routers and route-level middleware
+- `src/models` — Mongoose schemas and document methods
+- `src/middlewares` — auth, validation, file upload, error handling
+- `src/utils` — Cloudinary, Redis helpers, API response wrapper, etc.
 
-### Playlist Endpoints (Controller: `playlist.controllers.js`)
+Mermaid diagram:
 
-- `POST /api/v1/playlists`: Create a new playlist.
-- `GET /api/v1/playlists/:playlistId`: Get a playlist by ID.
-- `PATCH /api/v1/playlists/:playlistId`: Update a playlist.
-- `DELETE /api/v1/playlists/:playlistId`: Delete a playlist.
-- `PATCH /api/v1/playlists/add/:videoId/:playlistId`: Add a video to a playlist.
-- `PATCH /api/v1/playlists/remove/:videoId/:playlistId`: Remove a video from a playlist.
-- `GET /api/v1/playlists/user/:userId`: Get all playlists of a user.
+```mermaid
+flowchart LR
+  Client -->|HTTPS| API[Express API]
+  API --> Controllers
+  Controllers --> Models[(MongoDB via Mongoose)]
+  Controllers --> Cloudinary[Cloudinary]
+  Controllers --> Redis[Redis Cache]
+  API -->|Healthcheck| Health[Health Endpoint]
+```
 
-### Like Endpoints (Controller: `like.controllers.js`)
+---
 
-- `POST /api/v1/likes/toggle/v/:videoId`: Like/unlike a video.
-- `POST /api/v1/likes/toggle/c/:commentId`: Like/unlike a comment.
-- `POST /api/v1/likes/toggle/t/:tweetId`: Like/unlike a tweet.
-- `GET /api/v1/likes/videos`: Get all liked videos.
+## Getting started (local)
 
-### Comment Endpoints (Controller: `comment.controllers.js`)
+Prerequisites:
 
-- `GET /api/v1/comments/:videoId`: Get all comments for a video.
-- `POST /api/v1/comments/:videoId`: Add a comment to a video.
-- `PATCH /api/v1/comments/c/:commentId`: Update a comment.
-- `DELETE /api/v1/comments/c/:commentId`: Delete a comment.
+- Node.js 18+ and npm
+- MongoDB (local) or MongoDB Atlas
+- (Optional) Redis for caching
 
+1. Install dependencies
+
+```bash
+npm install
+```
+
+2. Create environment file
+
+```bash
+copy .env.example .env
+# open .env and fill in values
+```
+
+3. Start in development
+
+```bash
+npm run dev
+```
+
+4. Run with Docker Compose (recommended)
+
+```bash
+docker compose up --build
+```
+
+API base URL: `http://localhost:5000` (or configured `PORT`)
+
+---
+
+## Docker / Production
+
+This repo includes a `Dockerfile` and `docker-compose.yml` that spin up the app alongside MongoDB and Redis for a production-like environment.
+
+Quick commands:
+
+```bash
+# build and run locally
+docker compose up --build
+
+# stop
+docker compose down
+```
+
+The `Dockerfile` contains a `HEALTHCHECK` that probes `/api/v1/healthcheck` for container health.
+
+---
+
+## API reference & examples
+
+This section lists the most-used authentication and user endpoints with example `curl` calls. For a full route list, review `src/routes`.
+
+Authentication:
+
+- POST `/api/v1/users/register` — register a new user (multipart/form-data for avatar and coverImage)
+
+Example (curl):
+
+```bash
+curl -X POST "http://localhost:5000/api/v1/users/register" \
+  -F "fullName=Jane Doe" \
+  -F "email=jane@example.com" \
+  -F "username=janedoe" \
+  -F "password=supersecret" \
+  -F "avatar=@/path/to/avatar.jpg"
+```
+
+- POST `/api/v1/users/login` — login with `email` or `username` + `password` (returns cookies and access token)
+
+```bash
+curl -X POST "http://localhost:5000/api/v1/users/login" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"jane@example.com","password":"supersecret"}' \
+  -c cookiejar.txt
+```
+
+- POST `/api/v1/users/refreshToken` — refresh access token using refresh token cookie or body
+
+```bash
+curl -X POST "http://localhost:5000/api/v1/users/refreshToken" \
+  -b cookiejar.txt -c cookiejar.txt
+```
+
+Protected endpoint example (get current user):
+
+```bash
+curl -X GET "http://localhost:5000/api/v1/users/getCurrentUser" \
+  -b cookiejar.txt
+```
+
+Notes:
+
+- Many endpoints accept JSON; protected endpoints require the `accessToken` cookie or `Authorization: Bearer <token>` header.
+- For file uploads, use `multipart/form-data` with `avatar`, `coverImage`, or video fields depending on the route.
+
+---
+
+## Environment variables
+
+Provide these in `.env` (see `.env.example`):
+
+- `PORT` — server port
+- `MONGODB_URI` — MongoDB connection URI (include trailing slash if required by code)
+- `DB_NAME` — database name
+- `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` — cryptographic secrets
+- `ACCESS_TOKEN_EXPIRY`, `REFRESH_TOKEN_EXPIRY` — e.g., `1d`, `7d`
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+- `REDIS_URL` — optional Redis connection
+- `CORS_ORIGIN` — frontend origin
+
+---
+
+## Security, Monitoring & Scaling
+
+- Security: use `helmet`, `express-rate-limit`, `express-mongo-sanitize`, `zod` validation, and HTTP-only secure cookies for JWTs
+- Monitoring: add structured logging (Pino/Winston), and application metrics (Prometheus + Grafana) in production
+- Scaling: use MongoDB Atlas, a managed Redis cluster, and a CDN for media; scale stateless API using horizontal replicas behind a load balancer
+
+---
+
+## Production checklist
+
+1. Replace example secrets with strong values in environment manager
+2. Deploy MongoDB Atlas and Redis (managed services)
+3. Configure HTTPS, domain, and reverse proxy
+4. Set up CI/CD to run tests and deploy (GitHub Actions suggested)
+5. Add centralized logging and error alerts
+
+---
+
+## Contributing
+
+This repository is a portfolio learning artifact. If you extend it:
+
+- Open an issue describing the planned change
+- Add tests that cover new behavior
+- Follow existing folder conventions and coding style
+
+---
+
+## License
+
+Provided by the author for portfolio/demo purposes. Add a license file if you want to make it open-source.
+
+---
+
+If you'd like, I can now:
+
+- Produce a concise (2-line) ATS-optimized resume bullet for this project
+- Create a one-page demo checklist with curl/Postman snippets and interview talking points
+
+Choose one and I'll generate it next.
 ### Dashboard Endpoints (Controller: `dashboard.controllers.js`)
 
 - `GET /api/v1/dashboard/stats`: Get channel statistics.
