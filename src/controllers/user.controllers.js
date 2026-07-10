@@ -1,30 +1,33 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import {deleteFromCloudinary, uploadOnCloudinary} from "../utils/cloudinary.js"
+import { deleteFromCloudinary, uploadOnCloudinary } from "../utils/cloudinary.js";
 import { CookiesOptions } from "../constants.js";
 import { User } from "../models/user.model.js";
-import jwt from "jsonwebtoken"
+import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
+import { setCache, getCache, deleteCache } from "../utils/redis.js";
 
 
 
-const generateAccessTokenAndRefreshToken =  async (userId)=>{
+const generateAccessTokenAndRefreshToken = async (userId) => {
     try {
-        const user = await User.findById(userId)
-        // console.log(user);
-        
-        const accessToken = user.generateAccessToken()
-        const refreshToken = user.generateRefrehToken()
+        const user = await User.findById(userId);
+        if (!user) {
+            throw new ApiError(404, "User not found");
+        }
 
-         user.refreshToken = refreshToken;
-        await user.save({validateBeforeSave:false})
+        const accessToken = user.generateAccessToken();
+        const refreshToken = user.generateRefrehToken();
 
-        return {accessToken , refreshToken } 
+        user.refreshToken = refreshToken;
+        await user.save({ validateBeforeSave: false });
+
+        return { accessToken, refreshToken };
     } catch (error) {
-        throw new ApiError(500, error.message || "Something went wrong while generating Acccess and Refresh tokens")
+        throw new ApiError(500, error.message || "Something went wrong while generating access and refresh tokens");
     }
-}
+};
 
 const UserRegister = asyncHandler(async (req,res)=>{
         // get user data from frontend ✅
@@ -118,8 +121,9 @@ const userLogin  = asyncHandler(async(req,res)=>{
         throw new ApiError(409,"password is required")  
     }
 
-    // find user 
-    const user = await User.findOne({$and:[{email},{username}]})
+    const user = await User.findOne({
+        $or: [{ email }, { username }]
+    });
 
     if(!user){
         throw new ApiError(400,"UnValid Credentials")
@@ -134,7 +138,7 @@ const userLogin  = asyncHandler(async(req,res)=>{
         throw new ApiError(400,"Invalid Credentials")
     }
 
-    const {accessToken , refreshToken} = await  generateAccessTokenAndRefreshToken(user._id)
+    const {accessToken , refreshToken} = await generateAccessTokenAndRefreshToken(user._id)
 
     const loggedInUser =await User.findById(user._id).select("-password -refreshToken")
     if(!loggedInUser){
@@ -142,8 +146,8 @@ const userLogin  = asyncHandler(async(req,res)=>{
     }
 
     return res.status(200)
-    .cookie("accessToken",accessToken, CookiesOptions)
-    .cookie("refreshToken",refreshToken, CookiesOptions)
+    .cookie("accessToken",accessToken, { ...CookiesOptions, secure: process.env.NODE_ENV === "production" })
+    .cookie("refreshToken",refreshToken, { ...CookiesOptions, secure: process.env.NODE_ENV === "production" })
     .json(
         new ApiResponse(200, {
             user:loggedInUser,
@@ -203,12 +207,12 @@ const refreshAccessToken = asyncHandler(async (req,res)=>{
         throw new ApiError(401,"Refresh Token is expired or used")
     }
 
-    const {accessToken , refreshToken } = await generateAccessTokenAndRefrsehToken(user._id)
+    const { accessToken, refreshToken } = await generateAccessTokenAndRefreshToken(user._id)
 
     res
     .status(200)
-    .cookie("accessToken",accessToken, CookiesOptions)
-    .cookie("refreshToken",refreshToken, CookiesOptions)
+    .cookie("accessToken",accessToken, { ...CookiesOptions, secure: process.env.NODE_ENV === "production" })
+    .cookie("refreshToken",refreshToken, { ...CookiesOptions, secure: process.env.NODE_ENV === "production" })
     .json(
         new ApiResponse(200, {accessToken} , "Access token refreshed successfulll")
     )
@@ -230,7 +234,7 @@ const ChangeCurrentPassword = asyncHandler(async(req,res)=>{
         throw new ApiError(409 ,"user does not found")
     }
     
-    const isPasswordValid = user.isPasswordCorrect(oldPassword)
+    const isPasswordValid = await user.isPasswordCorrect(oldPassword)
     if(!isPasswordValid){
         throw new ApiError(400 , "Password enterred is wrong")
     }
@@ -256,7 +260,7 @@ const GetCurrentUser = asyncHandler(async (req,res)=>{
 const UpdateAccountDetail = asyncHandler(async (req,res)=>{
     const {email,fullName} = req.body
 
-    if(!email.trim() || !fullName.trim()){
+    if(!email?.trim() || !fullName?.trim()){
         throw new ApiError(400,"All fields are required")
     }
 
@@ -272,6 +276,8 @@ const UpdateAccountDetail = asyncHandler(async (req,res)=>{
             new : true
         }
     ).select("-password -refreshToken")
+
+    await deleteCache(`user:${req.user._id}`);
 
     if(!user){
         throw new ApiError(400,"data was not updated")
@@ -316,6 +322,8 @@ const UpdateUserAvatar = asyncHandler(async(req,res)=>{
     {new:true}
    ).select("-password -refreshToken")
 
+   await deleteCache(`user:${req.user._id}`);
+
    return res
     .status(200)
     .json(
@@ -352,6 +360,8 @@ const UpdateCoverImage = asyncHandler(async(req,res)=>{
      {new:true}
     ).select("-password -refreshToken")
  
+    await deleteCache(`user:${req.user._id}`);
+
     return res
      .status(200)
      .json(
@@ -368,6 +378,13 @@ const GetUserChannelProfile = asyncHandler(async (req,res)=>{
 
     if(!username?.trim()){
         throw new ApiError(400,"Username is missing")
+    }
+
+    const cacheKey = `channel:${username.toLowerCase()}`;
+    const cachedChannel = await getCache(cacheKey);
+
+    if (cachedChannel) {
+        return res.status(200).json(new ApiResponse(200, cachedChannel, "User channel profile fetched successfully"));
     }
 
     const channel = await User.aggregate([
@@ -426,6 +443,8 @@ const GetUserChannelProfile = asyncHandler(async (req,res)=>{
     if(!channel?.length){
         throw new ApiError(400, "channel does not exists")
     }
+
+    await setCache(cacheKey, channel[0], 300);
 
     return res.status(200).json(
         new ApiResponse(200, channel[0] , "User channel profile fetched successfully")

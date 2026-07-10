@@ -1,44 +1,35 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import helmet from "helmet";
+import compression from "compression";
+import mongoSanitize from "express-mongo-sanitize";
+import rateLimit from "express-rate-limit";
+import { notFoundHandler, errorHandler } from "./middlewares/error.middleware.js";
 
-const app =
-	express();
+const app = express();
 
-app.use(
-	cors(
-		{
-			origin: process
-				.env
-				.CORS_ORIGIN,
-			credentials: true,
-		}
-	)
-);
+const limiter = rateLimit({
+	windowMs: 15 * 60 * 1000,
+	max: 100,
+	standardHeaders: true,
+	legacyHeaders: false,
+});
 
+app.use(helmet());
+app.use(compression());
+app.use(limiter);
 app.use(
-	express.json(
-		{
-			limit: "10kb",
-		}
-	)
+	cors({
+		origin: process.env.CORS_ORIGIN || "http://localhost:3000",
+		credentials: true,
+	})
 );
-app.use(
-	express.urlencoded({
-			limit: "10kb",
-			extended: true,
-		})
-);
-
-app.use(
-	express.static(
-		"./public"
-	)
-);
-
-app.use(
-	cookieParser()
-);
+app.use(express.json({ limit: "10kb" }));
+app.use(express.urlencoded({ limit: "10kb", extended: true }));
+app.use(express.static("./public"));
+app.use(cookieParser());
+app.use(mongoSanitize());
 
 // routes
 
@@ -91,5 +82,8 @@ app.use(
 	"/api/v1/dashboard",
 	dashboardRouter
 );
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export { app };

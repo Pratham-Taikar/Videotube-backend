@@ -14,6 +14,16 @@ import {
 } from "../controllers/user.controllers.js";
 import { uploadUsingMulter } from "../middlewares/multer.middleware.js";
 import { verifyJwt } from "../middlewares/auth.middleware.js";
+import { validateRequest } from "../middlewares/validate.middleware.js";
+import { registerSchema, loginSchema, refreshTokenSchema, changePasswordSchema, updateAccountSchema } from "../validations/user.validation.js";
+import rateLimit from "express-rate-limit";
+
+const authLimiter = rateLimit({
+	windowMs: 15 * 60 * 1000,
+	max: 20,
+	standardHeaders: true,
+	legacyHeaders: false,
+});
 
 const userRouter =
 	Router();
@@ -35,6 +45,7 @@ userRouter
 				},
 			]
 		),
+		validateRequest(registerSchema),
 		UserRegister
 	);
 
@@ -43,6 +54,8 @@ userRouter
 		"/login"
 	)
 	.post(
+		authLimiter,
+		validateRequest(loginSchema),
 		userLogin
 	);
 
@@ -60,6 +73,8 @@ userRouter
 		"/refreshToken"
 	)
 	.post(
+		authLimiter,
+		validateRequest(refreshTokenSchema),
 		refreshAccessToken
 	);
 
@@ -69,6 +84,7 @@ userRouter
 	)
 	.post(
 		verifyJwt,
+		validateRequest(changePasswordSchema),
 		ChangeCurrentPassword
 	);
 
@@ -87,6 +103,7 @@ userRouter
 	)
 	.patch(
 		verifyJwt,
+		validateRequest(updateAccountSchema),
 		UpdateAccountDetail
 	);
 
