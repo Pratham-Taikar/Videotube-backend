@@ -9,17 +9,45 @@ const storage = multer.diskStorage({
     }
 });
 
-const fileFilter = (req, file, cb) => {
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
-  if (allowedTypes.includes(file.mimetype)) {
+const imageMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
+const videoMimeTypes = ["video/mp4", "video/webm", "video/quicktime", "video/x-matroska"];
+
+const imageFileFilter = (req, file, cb) => {
+  if (imageMimeTypes.includes(file.mimetype)) {
     cb(null, true);
     return;
   }
+
   cb(new Error("Only image files are allowed"), false);
+};
+
+const videoUploadFileFilter = (req, file, cb) => {
+  if (file.fieldname === "videoFile" && videoMimeTypes.includes(file.mimetype)) {
+    cb(null, true);
+    return;
+  }
+
+  if (file.fieldname === "thumbnail" && imageMimeTypes.includes(file.mimetype)) {
+    cb(null, true);
+    return;
+  }
+
+  if (file.fieldname === "videoFile") {
+    cb(new Error("Only video files are allowed for videoFile"), false);
+    return;
+  }
+
+  cb(new Error("Only image files are allowed for thumbnail"), false);
 };
 
 export const uploadUsingMulter = multer({
   storage,
   limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter,
+  fileFilter: imageFileFilter,
+});
+
+export const uploadVideoUsingMulter = multer({
+	storage,
+	limits: { fileSize: 200 * 1024 * 1024 },
+	fileFilter: videoUploadFileFilter,
 });

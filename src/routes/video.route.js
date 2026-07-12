@@ -9,7 +9,7 @@ import {
     updateThumbnail
 } from "../controllers/video.controllers.js"
 import { verifyJwt } from '../middlewares/auth.middleware.js';
-import {uploadUsingMulter} from "../middlewares/multer.middleware.js"
+import { uploadUsingMulter, uploadVideoUsingMulter } from "../middlewares/multer.middleware.js"
 
 const router = Router();
 router.use(verifyJwt); // Apply verifyJWT middleware to all routes in this file
@@ -18,7 +18,7 @@ router
     .route("/")
     .get(getAllVideos)
     .post(
-        uploadUsingMulter.fields([
+        uploadVideoUsingMulter.fields([
             {
                 name: "videoFile",
                 maxCount: 1,
