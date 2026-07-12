@@ -8,6 +8,7 @@ import rateLimit from "express-rate-limit";
 import { notFoundHandler, errorHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
+const { sanitize } = mongoSanitize;
 
 const limiter = rateLimit({
 	windowMs: 15 * 60 * 1000,
@@ -29,7 +30,17 @@ app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ limit: "10kb", extended: true }));
 app.use(express.static("./public"));
 app.use(cookieParser());
-app.use(mongoSanitize());
+app.use((req, res, next) => {
+	if (req.body) {
+		req.body = sanitize(req.body);
+	}
+
+	if (req.params) {
+		req.params = sanitize(req.params);
+	}
+
+	next();
+});
 
 // routes
 

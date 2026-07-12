@@ -36,8 +36,11 @@ router
     .route("/:videoId")
     .get(getVideoById)
     .delete(deleteVideo)
-    .patch(updateVideo)
-    .patch(uploadUsingMulter.single("thumbnail") , updateThumbnail)
+    .patch(updateVideo);
+
+router
+    .route("/thumbnail/:videoId")
+    .patch(uploadUsingMulter.single("thumbnail"), updateThumbnail)
 
 
 router.route("/toggle/publish/:videoId").patch(togglePublishStatus);

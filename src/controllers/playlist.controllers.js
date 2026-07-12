@@ -119,7 +119,7 @@ const getUserPlaylists = asyncHandler(async (req, res) => {
     ])
 
     if(userPlaylists.length <= 0){
-       return res.status(200).json(new ApiResponse(400,"No Playlists yet..."))
+         return res.status(200).json(new ApiResponse(200, [], "No playlists yet..."))
     }
 
     return res.status(200).json(
@@ -340,7 +340,7 @@ const updatePlaylist = asyncHandler(async (req, res) => {
     }
 
     return res.status(200).json(
-        new ApiResponse(200,updatePlaylist,"Playlist updated successfull")
+        new ApiResponse(200,updatedPlaylist,"Playlist updated successfull")
     )
 })
 

@@ -10,7 +10,9 @@ export const validateRequest = (schema) => async (req, res, next) => {
 		});
 
 		req.body = validated.body ?? req.body;
-		req.query = validated.query ?? req.query;
+		if (validated.query) {
+			req.validatedQuery = validated.query;
+		}
 		req.params = validated.params ?? req.params;
 		next();
 	} catch (error) {

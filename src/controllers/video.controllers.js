@@ -162,6 +162,9 @@ const getVideoById = asyncHandler(async (req, res) => {
     }
 
    const user = await User.findById(req.user._id)
+   if (!user) {
+       throw new ApiError(404,"User not found")
+   }
     user.watchHistory.push(videoId)
     await user.save({validateBeforeSave:false})
     
@@ -276,8 +279,12 @@ const updateThumbnail = asyncHandler(async(req,res)=>{
         throw new ApiError(400,"VideoId is uncorrect")
     }
 
-    // remove old image from cloudinary
     const video = await Video.findById(videoId);
+    if (!video) {
+        throw new ApiError(404,"Video not found")
+    }
+
+    // remove old image from cloudinary
     if (video?.thumbnail) {
         await deleteFromCloudinary(video.thumbnail.split("/").pop().split(".")[0]);
     }
@@ -339,6 +346,10 @@ const togglePublishStatus = asyncHandler(async (req, res) => {
     }
 
     const video = await Video.findById(videoId)
+
+    if (!video) {
+        throw new ApiError(404,"Video not found")
+    }
 
     const updatedVideo = await Video.findByIdAndUpdate(
         videoId,

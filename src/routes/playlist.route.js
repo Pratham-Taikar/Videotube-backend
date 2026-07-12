@@ -15,7 +15,7 @@ const playListRouter = Router();
 
 playListRouter.use(verifyJwt); // Apply verifyJWT middleware to all routes in this file
 
-playListRouter.route("/playlists").post(createPlaylist)
+playListRouter.route("/").post(createPlaylist)
 
 playListRouter
     .route("/:playlistId")

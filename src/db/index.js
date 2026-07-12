@@ -4,7 +4,15 @@ import { DB_NAME } from "../constants.js";
 
 export const connectDB = async()=>{
     try {
-        const connectionInstense = await mongoose.connect(`${process.env.MONGODB_URI}${DB_NAME}`);
+        const databaseName = process.env.DB_NAME || DB_NAME;
+        const mongoUri = process.env.MONGODB_URI;
+
+        if (!mongoUri) {
+            throw new Error("MONGODB_URI is not defined");
+        }
+
+        const connectionString = mongoUri.endsWith("/") ? `${mongoUri}${databaseName}` : `${mongoUri}/${databaseName}`;
+        const connectionInstense = await mongoose.connect(connectionString);
         console.log("The Server is running on HOST ::", connectionInstense.connection.host);
 
     } catch (error) {

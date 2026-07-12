@@ -182,6 +182,88 @@ curl -X GET "http://localhost:5000/api/v1/users/getCurrentUser" \
   -b cookiejar.txt
 ```
 
+---
+
+## Full API Reference
+
+Base path: `/api/v1`
+
+Notes:
+
+- `GET /healthcheck` is public.
+- `POST /users/register` and `POST /users/login` are public.
+- Most other routes require authentication via `accessToken` cookie or `Authorization: Bearer <token>`.
+
+### Health
+
+- `GET /healthcheck`
+
+### Users
+
+- `POST /users/register`
+- `POST /users/login`
+- `POST /users/logout`
+- `POST /users/refreshToken`
+- `POST /users/changeCurrentPassword`
+- `GET /users/getCurrentUser`
+- `PATCH /users/updateAccountDetails`
+- `PATCH /users/updateAvatarImage`
+- `PATCH /users/changeCoverImage`
+- `GET /users/channel/:username`
+- `GET /users/getWatchHistory`
+
+### Videos
+
+- `GET /videos`
+- `POST /videos`
+- `GET /videos/:videoId`
+- `PATCH /videos/:videoId`
+- `PATCH /videos/thumbnail/:videoId`
+- `PATCH /videos/toggle/publish/:videoId`
+- `DELETE /videos/:videoId`
+
+### Playlists
+
+- `POST /playlists`
+- `GET /playlists/:playlistId`
+- `PATCH /playlists/:playlistId`
+- `DELETE /playlists/:playlistId`
+- `GET /playlists/user/:userId`
+- `PATCH /playlists/add/:videoId/:playlistId`
+- `PATCH /playlists/remove/:videoId/:playlistId`
+
+### Comments
+
+- `GET /comments/:videoId`
+- `POST /comments/:videoId`
+- `PATCH /comments/c/:commentId`
+- `DELETE /comments/c/:commentId`
+
+### Likes
+
+- `GET /likes/videos`
+- `POST /likes/toggle/v/:videoId`
+- `POST /likes/toggle/c/:commentId`
+- `POST /likes/toggle/t/:tweetId`
+
+### Subscriptions
+
+- `GET /subscriptions/c/:channelId`
+- `POST /subscriptions/c/:channelId`
+- `GET /subscriptions/u/:subscriberId`
+
+### Tweets
+
+- `POST /tweets/createTweet`
+- `GET /tweets/user/:userId`
+- `PATCH /tweets/:tweetId`
+- `DELETE /tweets/:tweetId`
+
+### Dashboard
+
+- `GET /dashboard/stats`
+- `GET /dashboard/videos`
+
 Notes:
 
 - Many endpoints accept JSON; protected endpoints require the `accessToken` cookie or `Authorization: Bearer <token>` header.

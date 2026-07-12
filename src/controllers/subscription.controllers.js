@@ -49,7 +49,7 @@ const getUserChannelSubscribers = asyncHandler(async (req, res) => {
 
 
     if(subscribers.length <= 0){
-        return res.status(200).json(new ApiResponse(200,"No Subscribers yet..."))
+        return res.status(200).json(new ApiResponse(200, [], "No subscribers yet..."))
     }
 
     return res.status(200).json(new ApiResponse(200,subscribers,"Subscribers fetched successfull"))
@@ -68,7 +68,7 @@ const getSubscribedChannels = asyncHandler(async (req, res) => {
     )
 
     if (channels.length <= 0) {
-        return res.status(200).json(new ApiResponse(200,"No Channels Subscribed yet..."))
+        return res.status(200).json(new ApiResponse(200, [], "No channels subscribed yet..."))
     }
 
     return res.status(200).json(
